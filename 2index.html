@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ember &amp; Grain — Small Batch Coffee Roastery</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --espresso:#1F1611;
+    --espresso-2:#2A1E16;
+    --cream:#F3E7D5;
+    --cream-2:#EADCC5;
+    --amber:#C1652D;
+    --amber-dark:#7A2E12;
+    --moss:#5C6B4F;
+    --line: rgba(243,231,213,0.16);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  body{
+    background:var(--cream);
+    color:var(--espresso);
+    font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1,h2,h3,.display-serif{
+    font-family:'Fraunces', serif;
+    letter-spacing:-0.01em;
+  }
+
+  .mono-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+  }
+
+  a{ color:inherit; }
+
+  /* ---- Navbar ---- */
+  .navbar{
+    background:var(--espresso);
+    border-bottom:1px solid var(--line);
+  }
+  .navbar-brand{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:1.35rem;
+    color:var(--cream) !important;
+  }
+  .navbar-brand span{ color:var(--amber); }
+  .nav-link{
+    color:var(--cream) !important;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    opacity:0.85;
+  }
+  .nav-link:hover{ opacity:1; color:var(--amber) !important; }
+  .btn-amber{
+    background:var(--amber);
+    color:var(--cream);
+    border:none;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    padding:0.6rem 1.3rem;
+    border-radius:2px;
+    transition:background 0.2s ease, transform 0.2s ease;
+  }
+  .btn-amber:hover{ background:var(--amber-dark); color:var(--cream); transform:translateY(-1px); }
+  .btn-outline-cream{
+    border:1px solid var(--line);
+    color:var(--cream);
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    padding:0.6rem 1.3rem;
+    border-radius:2px;
+    transition:border-color 0.2s ease, color 0.2s ease;
+  }
+  .btn-outline-cream:hover{ border-color:var(--amber); color:var(--amber); }
+
+  /* ---- Hero ---- */
+  .hero{
+    padding:6rem 0 5rem;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero h1{
+    font-size:clamp(2.6rem, 5vw, 4.2rem);
+    font-weight:700;
+    line-height:1.03;
+    color:var(--espresso);
+  }
+  .hero .lede{
+    font-size:1.1rem;
+    color:#4A3A2C;
+    max-width:34rem;
+  }
+  .hero-visual{
+    position:relative;
+    aspect-ratio:4/5;
+    background:linear-gradient(160deg, #3A2818, #1F1611 70%);
+    border-radius:4px;
+    display:flex;
+    align-items:flex-end;
+    padding:1.75rem;
+    box-shadow:0 30px 60px -20px rgba(31,22,17,0.45);
+  }
+  .hero-visual .tag{
+    color:var(--cream);
+  }
+  .hero-visual .tag .mono-label{ color:var(--amber); }
+  .hero-visual .tag .bag-name{
+    font-family:'Fraunces', serif;
+    font-size:1.6rem;
+    font-weight:600;
+  }
+
+  /* Roast stamp — signature element */
+  .stamp{
+    position:absolute;
+    top:-2.2rem;
+    right:-2.2rem;
+    width:150px;
+    height:150px;
+    animation:spin 22s linear infinite;
+  }
+  @keyframes spin{ from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+  .stamp-core{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .stamp-core .center-mark{
+    width:46px; height:46px;
+    border:1.5px solid var(--amber-dark);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--cream);
+    box-shadow:0 6px 18px -6px rgba(31,22,17,0.35);
+  }
+  .stamp-core .center-mark i{ color:var(--amber-dark); font-size:1.1rem; }
+
+  /* ---- Dark process section ---- */
+  .section-dark{
+    background:var(--espresso);
+    color:var(--cream);
+    padding:5.5rem 0;
+  }
+  .section-dark .eyebrow{ color:var(--amber); }
+  .step-num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.85rem;
+    color:var(--amber);
+    border:1px solid var(--line);
+    width:2.6rem; height:2.6rem;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:1.1rem;
+  }
+  .step-card h3{
+    font-size:1.35rem;
+    font-weight:600;
+  }
+  .step-card p{
+    color:#C9B8A2;
+    font-size:0.95rem;
+  }
+
+  /* ---- Products ---- */
+  .section-light{ padding:5.5rem 0; }
+  .coffee-card{
+    background:var(--cream-2);
+    border:1px solid rgba(31,22,17,0.08);
+    border-radius:4px;
+    padding:2rem;
+    height:100%;
+    transition:transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .coffee-card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 20px 35px -18px rgba(31,22,17,0.3);
+  }
+  .roast-badge{
+    display:inline-block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    padding:0.28rem 0.6rem;
+    border-radius:2px;
+    background:var(--espresso);
+    color:var(--cream);
+    margin-bottom:1rem;
+  }
+  .coffee-card h3{
+    font-size:1.4rem;
+    font-weight:600;
+    margin-bottom:0.35rem;
+  }
+  .coffee-card .origin{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.75rem;
+    color:var(--amber-dark);
+    letter-spacing:0.06em;
+    margin-bottom:0.9rem;
+  }
+  .coffee-card .desc{ color:#4A3A2C; font-size:0.93rem; }
+  .coffee-card .price{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:1.3rem;
+    margin-top:1.1rem;
+  }
+
+  /* ---- Testimonials ---- */
+  .section-amber-tint{
+    background:#EBD9BE;
+    padding:5rem 0;
+  }
+  .quote-card{
+    background:var(--cream);
+    border-left:3px solid var(--amber);
+    padding:1.75rem;
+    height:100%;
+    border-radius:2px;
+  }
+  .quote-card p.quote-text{
+    font-family:'Fraunces', serif;
+    font-size:1.1rem;
+    line-height:1.5;
+  }
+  .quote-card .attrib{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--amber-dark);
+  }
+
+  /* ---- Footer / Newsletter ---- */
+  footer{
+    background:var(--espresso);
+    color:var(--cream);
+    padding:4.5rem 0 2rem;
+  }
+  footer h3{
+    font-size:1.8rem;
+    font-weight:600;
+  }
+  footer .form-control{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--cream);
+    border-radius:2px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.85rem;
+  }
+  footer .form-control::placeholder{ color:#8A7A69; }
+  footer .form-control:focus{
+    background:transparent;
+    color:var(--cream);
+    border-color:var(--amber);
+    box-shadow:0 0 0 0.2rem rgba(193,101,45,0.25);
+  }
+  footer .foot-col a{
+    display:block;
+    color:#C9B8A2;
+    text-decoration:none;
+    font-size:0.9rem;
+    margin-bottom:0.5rem;
+  }
+  footer .foot-col a:hover{ color:var(--amber); }
+  footer .foot-heading{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin-bottom:1rem;
+  }
+  footer .divider{
+    border-top:1px solid var(--line);
+    margin:3rem 0 1.5rem;
+  }
+  footer .bottom-line{
+    color:#8A7A69;
+    font-size:0.8rem;
+  }
+
+  /* Scroll reveal */
+  .reveal{
+    opacity:0;
+    transform:translateY(16px);
+    transition:opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.in{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  /* Focus visibility */
+  a:focus-visible, button:focus-visible, input:focus-visible{
+    outline:2px solid var(--amber);
+    outline-offset:2px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg sticky-top py-3">
+  <div class="container">
+    <a class="navbar-brand" href="#">Ember <span>&amp;</span> Grain</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" style="border-color:var(--line);">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto algapign-items-lg-center -lg-4 gap-2 mt-3 mt-lg-0">
+        <li class="nav-item"><a class="nav-link" href="#process">The Roast</a></li>
+        <li class="nav-item"><a class="nav-link" href="#coffees">Coffees</a></li>
+        <li class="nav-item"><a class="nav-link" href="#reviews">Reviews</a></li>
+        <li class="nav-item"><a class="btn btn-amber ms-lg-2" href="#coffees">Shop Beans</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <p class="mono-label text-secondary mb-3" style="color:var(--amber-dark) !important;">Roasted in small batches, weekly</p>
+        <h1 class="mb-4">Coffee that still tastes like<br>where it came from.</h1>
+        <p class="lede mb-4">We roast in runs of twelve kilos or less, cupping every batch before it ships. No blends built to hide flaws — just honest beans, roasted to show what they actually are.</p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="#coffees" class="btn btn-amber">Shop This Week's Roast</a>
+          <a href="#process" class="btn" style="border:1px solid var(--espresso); color:var(--espresso); font-family:'JetBrains Mono',monospace; font-size:0.78rem; letter-spacing:0.08em; text-transform:uppercase; padding:0.6rem 1.3rem; border-radius:2px;">How We Roast</a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-visual">
+          <div class="stamp">
+            <svg viewBox="0 0 150 150" width="150" height="150">
+              <defs>
+                <path id="circlePath" d="M 75,75 m -60,0 a 60,60 0 1,1 120,0 a 60,60 0 1,1 -120,0" />
+              </defs>
+              <text font-family="JetBrains Mono, monospace" font-size="9.5" letter-spacing="3" fill="#F3E7D5">
+                <textPath href="#circlePath" startOffset="0%">
+                  SMALL BATCH · ROASTED WEEKLY · EMBER &amp; GRAIN ·
+                </textPath>
+              </text>
+            </svg>
+            <div class="stamp-core"><div class="center-mark"><i class="bi bi-fire"></i></div></div>
+          </div>
+          <div class="tag">
+            <p class="mono-label mb-1">Batch No. 214 — Lot 07</p>
+            <p class="bag-name mb-0">Finca Los Alpes</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Process -->
+<section class="section-dark" id="process">
+  <div class="container">
+    <div class="row mb-5">
+      <div class="col-lg-6">
+        <p class="mono-label eyebrow mb-2">From Farm to Bag</p>
+        <h2 class="display-serif" style="font-size:2.2rem;">Three steps. No shortcuts.</h2>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4 reveal">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <h3>Sourced Direct</h3>
+          <p>We buy lots directly from growers we've visited, paying well above commodity price for coffee that's actually worth roasting.</p>
+        </div>
+      </div>
+      <div class="col-md-4 reveal">
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <h3>Roasted in Small Runs</h3>
+          <p>Every batch is roasted on our drum roaster in twelve-kilo runs, logged and cupped before it's approved to sell.</p>
+        </div>
+      </div>
+      <div class="col-md-4 reveal">
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <h3>Shipped Within Days</h3>
+          <p>Bags go out within 72 hours of roasting — no warehousing, no sitting on shelves losing what made it worth roasting.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Coffees -->
+<section class="section-light" id="coffees">
+  <div class="container">
+    <div class="row mb-5">
+      <div class="col-lg-6">
+        <p class="mono-label mb-2" style="color:var(--amber-dark);">This Week's Lineup</p>
+        <h2 style="font-size:2.2rem;">Three origins, right now.</h2>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4 reveal">
+        <div class="coffee-card">
+          <span class="roast-badge">Light Roast</span>
+          <h3>Finca Los Alpes</h3>
+          <p class="origin">Huila, Colombia · Washed</p>
+          <p class="desc">Stone fruit and brown sugar up front, with a clean, tea-like body. Best filtered.</p>
+          <p class="price">$19.00</p>
+        </div>
+      </div>
+      <div class="col-md-4 reveal">
+        <div class="coffee-card">
+          <span class="roast-badge">Medium Roast</span>
+          <h3>Guji Highlands</h3>
+          <p class="origin">Guji, Ethiopia · Natural</p>
+          <p class="desc">Blueberry and jasmine, syrupy and sweet. Holds up well in espresso.</p>
+          <p class="price">$21.00</p>
+        </div>
+      </div>
+      <div class="col-md-4 reveal">
+        <div class="coffee-card">
+          <span class="roast-badge">Dark Roast</span>
+          <h3>Tarrazú Reserve</h3>
+          <p class="origin">Tarrazú, Costa Rica · Honey</p>
+          <p class="desc">Toasted hazelnut and dark caramel, low acidity, heavy body. A morning workhorse.</p>
+          <p class="price">$18.00</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Reviews -->
+<section class="section-amber-tint" id="reviews">
+  <div class="container">
+    <div class="row mb-5">
+      <div class="col-lg-6">
+        <p class="mono-label mb-2" style="color:var(--amber-dark);">What People Say</p>
+        <h2 style="font-size:2.2rem;">Cupped by us. Trusted by them.</h2>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4 reveal">
+        <div class="quote-card">
+          <p class="quote-text">"The freshest coffee I've had shipped to me. You can taste the roast date on the bag."</p>
+          <p class="attrib mb-0">— Priya M., Subscriber since 2023</p>
+        </div>
+      </div>
+      <div class="col-md-4 reveal">
+        <div class="quote-card">
+          <p class="quote-text">"Finca Los Alpes changed how I think about light roasts entirely. Genuinely surprising."</p>
+          <p class="attrib mb-0">— Daniel K., Café Owner</p>
+        </div>
+      </div>
+      <div class="col-md-4 reveal">
+        <div class="quote-card">
+          <p class="quote-text">"Consistent, well-labeled, and they actually tell you when the beans peak. Rare honesty."</p>
+          <p class="attrib mb-0">— Aiko T., Home Barista</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="row align-items-center g-4 mb-4">
+      <div class="col-lg-6">
+        <h3 class="mb-2">Get next week's roast list first.</h3>
+        <p style="color:#C9B8A2;">One email a week. New lots, brew notes, no spam.</p>
+      </div>
+      <div class="col-lg-6">
+        <form class="d-flex gap-2 flex-wrap flex-sm-nowrap" onsubmit="return false;">
+          <input type="email" class="form-control" placeholder="you@email.com" required>
+          <button type="submit" class="btn btn-amber flex-shrink-0">Subscribe</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="row g-4">
+      <div class="col-6 col-lg-3">
+        <p class="foot-heading">Shop</p>
+        <div class="foot-col">
+          <a href="#coffees">All Coffees</a>
+          <a href="#coffees">Subscriptions</a>
+          <a href="#coffees">Gear</a>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <p class="foot-heading">Roastery</p>
+        <div class="foot-col">
+          <a href="#process">Our Process</a>
+          <a href="#">Sourcing</a>
+          <a href="#">Visit Us</a>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <p class="foot-heading">Support</p>
+        <div class="foot-col">
+          <a href="#">Brew Guides</a>
+          <a href="#">Shipping</a>
+          <a href="#">Contact</a>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <p class="foot-heading">Follow</p>
+        <div class="foot-col">
+          <a href="#"><i class="bi bi-instagram me-1"></i> Instagram</a>
+          <a href="#"><i class="bi bi-envelope me-1"></i> Newsletter</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-line pt-2">
+      © 2026 Ember &amp; Grain Roastery. All beans roasted with intent.
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Simple scroll-reveal using IntersectionObserver
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
